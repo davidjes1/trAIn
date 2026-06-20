@@ -67,8 +67,11 @@ import com.davidjes.train.ui.components.SubFactor
 import com.davidjes.train.ui.components.TrainIcons
 import com.davidjes.train.ui.components.TrainScreenScaffold
 import com.davidjes.train.ui.health.rememberHealthConnectPermissionLauncher
+import com.davidjes.train.domain.model.UnitSystem
 import com.davidjes.train.ui.navigation.TopDest
 import com.davidjes.train.ui.theme.Spacing
+import com.davidjes.train.ui.util.LocalUnitSystem
+import com.davidjes.train.ui.util.UnitFormatter
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -228,23 +231,33 @@ fun TodayScreen(
 
 @Composable
 private fun LogWeightDialog(onDismiss: () -> Unit, onSave: (Double) -> Unit) {
-    var kg by rememberSaveable { mutableStateOf("") }
+    val units = LocalUnitSystem.current
+    val unitLabel = UnitFormatter.weightUnit(units)
+    var value by rememberSaveable { mutableStateOf("") }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Log weight") },
         text = {
             OutlinedTextField(
-                value = kg,
-                onValueChange = { kg = it.filter { c -> c.isDigit() || c == '.' } },
+                value = value,
+                onValueChange = { value = it.filter { c -> c.isDigit() || c == '.' } },
                 label = { Text("Weight") },
-                suffix = { Text("kg") },
+                suffix = { Text(unitLabel) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
             )
         },
         confirmButton = {
-            Button(onClick = { kg.toDoubleOrNull()?.let(onSave) }, enabled = kg.toDoubleOrNull() != null) { Text("Save") }
+            Button(
+                onClick = {
+                    value.toDoubleOrNull()?.let { v ->
+                        val kg = if (units == UnitSystem.IMPERIAL) v / 2.20462 else v
+                        onSave(kg)
+                    }
+                },
+                enabled = value.toDoubleOrNull() != null,
+            ) { Text("Save") }
         },
         dismissButton = { FilledTonalButton(onClick = onDismiss) { Text("Cancel") } },
     )

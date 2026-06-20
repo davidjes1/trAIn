@@ -2,6 +2,8 @@ package com.davidjes.train.domain.model
 
 enum class Sex { MALE, FEMALE, OTHER }
 
+
+
 /** A single HR zone as a fraction-of-reserve (or %max) band. */
 data class HrZone(
     val name: String,   // Z1..Z5
@@ -18,6 +20,8 @@ data class UserProfile(
     val zones: List<HrZone> = DEFAULT_ZONES,
     val ftpWatts: Int? = null,
     val thresholdPaceSecPerKm: Int? = null,
+    val unitSystem: UnitSystem = UnitSystem.METRIC,
+    val hideIncidentalWalks: Boolean = true,
 ) {
     companion object {
         val DEFAULT_ZONES = listOf(

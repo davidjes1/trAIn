@@ -52,6 +52,14 @@ class RecoveryRepository @Inject constructor(
             .groupBy { it.time.day() }
             .mapValues { (_, v) -> v.last().weight.inKilograms }
 
+        val stepsByDay = hc.readSteps(start, end)
+            .groupBy { it.startTime.day() }
+            .mapValues { (_, v) -> v.sumOf { it.count } }
+
+        val vo2MaxByDay = hc.readVo2Max(start, end)
+            .groupBy { it.time.day() }
+            .mapValues { (_, v) -> v.last().vo2MillilitersPerMinuteKilogram }
+
         val subjective = subjectiveDao.between(from.toEpochDay(), to.toEpochDay())
             .associateBy { LocalDate.ofEpochDay(it.epochDay) }
 
@@ -69,6 +77,8 @@ class RecoveryRepository @Inject constructor(
                 energy = subj?.energy,
                 stress = subj?.stress,
                 weightKg = weightByDay[d],
+                steps = stepsByDay[d],
+                vo2MaxMlKgMin = vo2MaxByDay[d],
             )
         }
     }

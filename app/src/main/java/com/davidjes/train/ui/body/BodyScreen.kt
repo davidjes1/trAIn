@@ -73,7 +73,7 @@ fun BodyScreen(onNavigate: (TopDest) -> Unit) {
                 KickerText(state.selected.label)
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
                     Text(sel?.current ?: "—", style = displayNumber(32))
-                    Text(state.selected.unit, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(sel?.unit ?: state.selected.defaultUnit, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     sel?.delta?.let {
                         Text(
                             it,
@@ -86,7 +86,7 @@ fun BodyScreen(onNavigate: (TopDest) -> Unit) {
                     data = sel?.series ?: listOf(0f, 0f),
                     modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.md),
                     height = 150.dp,
-                    tone = if (state.selected == BodyMetric.WEIGHT) SparkTone.PRIMARY else if (sel?.improving == true) SparkTone.GREEN else SparkTone.AMBER,
+                    tone = if (state.selected == BodyMetric.WEIGHT || state.selected == BodyMetric.STEPS || state.selected == BodyMetric.VO2MAX) SparkTone.PRIMARY else if (sel?.improving == true) SparkTone.GREEN else SparkTone.AMBER,
                 )
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     BodyTimeframe.entries.forEachIndexed { i, tf ->
@@ -121,7 +121,7 @@ fun BodyScreen(onNavigate: (TopDest) -> Unit) {
                             SubFactor(
                                 label = s.metric.label.uppercase(),
                                 value = s.current,
-                                unit = s.metric.unit,
+                                unit = s.unit,
                                 spark = s.series,
                                 delta = s.delta,
                                 deltaTone = if (s.improving) DeltaTone.GOOD else DeltaTone.BAD,

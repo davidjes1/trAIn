@@ -15,6 +15,7 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.SpeedRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
+import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -63,6 +64,7 @@ class HealthConnectManager @Inject constructor(
         HealthPermission.getReadPermission(PowerRecord::class),
         HealthPermission.getReadPermission(WeightRecord::class),
         HealthPermission.getReadPermission(NutritionRecord::class),
+        HealthPermission.getReadPermission(Vo2MaxRecord::class),
         HealthPermission.getWritePermission(ExerciseSessionRecord::class),
         HealthPermission.getWritePermission(WeightRecord::class),
         HealthPermission.getWritePermission(NutritionRecord::class),
@@ -135,6 +137,9 @@ class HealthConnectManager @Inject constructor(
 
     suspend fun readNutrition(start: Instant, end: Instant): List<NutritionRecord> =
         read(NutritionRecord::class, start, end)
+
+    suspend fun readVo2Max(start: Instant, end: Instant): List<Vo2MaxRecord> =
+        read(Vo2MaxRecord::class, start, end)
 
     private suspend fun <T : androidx.health.connect.client.records.Record> read(
         type: kotlin.reflect.KClass<T>,

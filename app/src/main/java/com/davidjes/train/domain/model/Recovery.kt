@@ -19,6 +19,8 @@ data class RecoveryMetrics(
     val energy: Int? = null,      // 0..10
     val stress: Int? = null,      // 0..10
     val weightKg: Double? = null,
+    val steps: Long? = null,
+    val vo2MaxMlKgMin: Double? = null,
 )
 
 /** Acute/chronic load and resulting form. */

@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.davidjes.train.domain.model.NutritionTargets
 import com.davidjes.train.domain.model.Sex
+import com.davidjes.train.domain.model.UnitSystem
 import com.davidjes.train.domain.model.UserProfile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -33,6 +34,8 @@ class ProfileRepository @Inject constructor(
         val ftp = intPreferencesKey("ftp")
         val onboarded = booleanPreferencesKey("onboarded")
         val dynamicColor = booleanPreferencesKey("dynamic_color")
+        val unitSystem = stringPreferencesKey("unit_system")
+        val hideIncidentalWalks = booleanPreferencesKey("hide_incidental_walks")
         val targetKcal = intPreferencesKey("target_kcal")
         val targetProtein = intPreferencesKey("target_protein")
         val targetCarbs = intPreferencesKey("target_carbs")
@@ -47,6 +50,8 @@ class ProfileRepository @Inject constructor(
             restingHr = p[Keys.restingHr] ?: 55,
             maxHr = p[Keys.maxHr] ?: 190,
             ftpWatts = p[Keys.ftp],
+            unitSystem = p[Keys.unitSystem]?.let { runCatching { UnitSystem.valueOf(it) }.getOrNull() } ?: UnitSystem.METRIC,
+            hideIncidentalWalks = p[Keys.hideIncidentalWalks] ?: true,
         )
     }
 
@@ -80,6 +85,14 @@ class ProfileRepository @Inject constructor(
 
     suspend fun setDynamicColor(value: Boolean) {
         context.dataStore.edit { it[Keys.dynamicColor] = value }
+    }
+
+    suspend fun setUnitSystem(value: UnitSystem) {
+        context.dataStore.edit { it[Keys.unitSystem] = value.name }
+    }
+
+    suspend fun setHideIncidentalWalks(value: Boolean) {
+        context.dataStore.edit { it[Keys.hideIncidentalWalks] = value }
     }
 
     suspend fun setNutritionTargets(t: NutritionTargets) {

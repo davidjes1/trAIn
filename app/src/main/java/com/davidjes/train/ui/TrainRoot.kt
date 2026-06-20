@@ -3,6 +3,7 @@ package com.davidjes.train.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -12,6 +13,7 @@ import androidx.navigation.compose.rememberNavController
 import com.davidjes.train.ui.navigation.Routes
 import com.davidjes.train.ui.navigation.TopDest
 import com.davidjes.train.ui.navigation.TrainNavHost
+import com.davidjes.train.ui.util.LocalUnitSystem
 
 /**
  * App root. Owns the NavController and the single navigation action used by every
@@ -22,6 +24,7 @@ import com.davidjes.train.ui.navigation.TrainNavHost
 fun TrainRoot() {
     val rootViewModel: RootViewModel = hiltViewModel()
     val onboarded by rootViewModel.onboarded.collectAsStateWithLifecycle()
+    val unitSystem by rootViewModel.unitSystem.collectAsStateWithLifecycle()
 
     // Wait for the flag so we don't flash the wrong start destination.
     val start = when (onboarded) {
@@ -44,9 +47,11 @@ fun TrainRoot() {
         }
     }
 
-    TrainNavHost(
-        navController = navController,
-        startDestination = start,
-        onNavigate = onNavigate,
-    )
+    CompositionLocalProvider(LocalUnitSystem provides unitSystem) {
+        TrainNavHost(
+            navController = navController,
+            startDestination = start,
+            onNavigate = onNavigate,
+        )
+    }
 }

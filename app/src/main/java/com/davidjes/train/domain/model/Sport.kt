@@ -11,6 +11,7 @@ enum class Sport(val label: String) {
     REST("Rest"),
     BRICK("Brick"),
     MOBILITY("Mobility"),
+    WALK("Walk"),
     OTHER("Other");
 
     companion object {
@@ -23,6 +24,7 @@ enum class Sport(val label: String) {
             "brick" -> BRICK
             "mobility", "yoga", "stretching", "pilates" -> MOBILITY
             "rest" -> REST
+            "walk", "walking", "walking_treadmill" -> WALK
             else -> OTHER
         }
     }
