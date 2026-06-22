@@ -30,7 +30,6 @@ object HealthDataMapper {
         -> Sport.MOBILITY
 
         ExerciseSessionRecord.EXERCISE_TYPE_WALKING,
-        ExerciseSessionRecord.EXERCISE_TYPE_WALKING_TREADMILL,
         -> Sport.WALK
 
         else -> Sport.OTHER
