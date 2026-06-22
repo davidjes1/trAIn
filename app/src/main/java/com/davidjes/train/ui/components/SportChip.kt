@@ -24,6 +24,7 @@ private fun Sport.icon(): ImageVector = when (this) {
     Sport.SWIM -> TrainIcons.swim
     Sport.MOBILITY -> TrainIcons.moon
     Sport.REST -> TrainIcons.moon
+    Sport.WALK -> TrainIcons.run
     Sport.OTHER -> TrainIcons.bolt
 }
 
