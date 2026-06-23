@@ -6,6 +6,7 @@ import com.davidjes.train.data.health.HealthConnectManager
 import com.davidjes.train.data.prefs.ProfileRepository
 import com.davidjes.train.data.repository.PlanRepository
 import com.davidjes.train.domain.model.Sex
+import com.davidjes.train.domain.model.UnitSystem
 import com.davidjes.train.domain.model.UserProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +31,8 @@ data class ProfileUiState(
     val hcConnected: Boolean = false,
     val hcAvailable: Boolean = false,
     val dynamicColor: Boolean = true,
+    val unitSystem: UnitSystem = UnitSystem.METRIC,
+    val hideIncidentalWalks: Boolean = true,
 )
 
 @HiltViewModel
@@ -43,9 +46,17 @@ class ProfileViewModel @Inject constructor(
     val state = _state.asStateFlow()
 
     init {
-        // Profile + zones update reactively whenever saved.
         profileRepository.profile
-            .onEach { profile -> _state.update { it.copy(profile = profile, zones = buildZones(profile)) } }
+            .onEach { profile ->
+                _state.update {
+                    it.copy(
+                        profile = profile,
+                        zones = buildZones(profile),
+                        unitSystem = profile.unitSystem,
+                        hideIncidentalWalks = profile.hideIncidentalWalks,
+                    )
+                }
+            }
             .launchIn(viewModelScope)
 
         viewModelScope.launch {
@@ -86,6 +97,20 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             profileRepository.setDynamicColor(value)
             _state.update { it.copy(dynamicColor = value) }
+        }
+    }
+
+    fun setUnitSystem(value: UnitSystem) {
+        viewModelScope.launch {
+            profileRepository.setUnitSystem(value)
+            _state.update { it.copy(unitSystem = value) }
+        }
+    }
+
+    fun setHideIncidentalWalks(value: Boolean) {
+        viewModelScope.launch {
+            profileRepository.setHideIncidentalWalks(value)
+            _state.update { it.copy(hideIncidentalWalks = value) }
         }
     }
 

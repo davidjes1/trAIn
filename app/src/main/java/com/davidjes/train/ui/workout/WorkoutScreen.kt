@@ -28,6 +28,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.davidjes.train.domain.model.Workout
 import com.davidjes.train.ui.components.KickerText
+import com.davidjes.train.ui.util.LocalUnitSystem
+import com.davidjes.train.ui.util.UnitFormatter
 import com.davidjes.train.ui.components.OutlinedContentCard
 import com.davidjes.train.ui.components.SparkTone
 import com.davidjes.train.ui.components.Sparkline
@@ -106,12 +108,14 @@ private fun Header(w: Workout) {
 
 @Composable
 private fun MetricTiles(w: Workout) {
+    val units = LocalUnitSystem.current
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         MetricTile("HEART RATE", w.avgHr?.toString() ?: "—", "avg ${w.maxHr?.let { "· max $it" } ?: ""}", amber = true, modifier = Modifier.weight(1f))
         MetricTile(
             if (w.distanceMeters != null) "DISTANCE" else "LOAD",
-            if (w.distanceMeters != null) "%.1f".format(w.distanceMeters / 1000) else w.trainingLoad.roundToInt().toString(),
-            if (w.distanceMeters != null) "km" else "TRIMP",
+            if (w.distanceMeters != null) UnitFormatter.formatDistance(w.distanceMeters, units)
+            else w.trainingLoad.roundToInt().toString(),
+            if (w.distanceMeters != null) UnitFormatter.distanceUnit(units) else "TRIMP",
             modifier = Modifier.weight(1f),
         )
         MetricTile("CALORIES", w.activeKcal?.roundToInt()?.toString() ?: "—", "kcal", modifier = Modifier.weight(1f))
@@ -160,9 +164,13 @@ private fun NotesCard(notes: String) {
     }
 }
 
-private fun summaryLine(w: Workout): String = buildString {
+@Composable
+private fun summaryLine(w: Workout): String {
+    val units = LocalUnitSystem.current
     val s = w.durationSeconds
-    append("%d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60))
-    w.distanceMeters?.let { append(" · %.1f km".format(it / 1000)) }
-    append(" · load ${w.trainingLoad.roundToInt()}")
+    return buildString {
+        append("%d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60))
+        w.distanceMeters?.let { append(" · ${UnitFormatter.formatDistance(it, units)} ${UnitFormatter.distanceUnit(units)}") }
+        append(" · load ${w.trainingLoad.roundToInt()}")
+    }
 }

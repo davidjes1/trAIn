@@ -29,6 +29,9 @@ object HealthDataMapper {
         ExerciseSessionRecord.EXERCISE_TYPE_PILATES,
         -> Sport.MOBILITY
 
+        ExerciseSessionRecord.EXERCISE_TYPE_WALKING,
+        -> Sport.WALK
+
         else -> Sport.OTHER
     }
 
@@ -39,6 +42,7 @@ object HealthDataMapper {
         Sport.SWIM -> ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL
         Sport.STRENGTH -> ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING
         Sport.MOBILITY -> ExerciseSessionRecord.EXERCISE_TYPE_YOGA
+        Sport.WALK -> ExerciseSessionRecord.EXERCISE_TYPE_WALKING
         else -> ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT
     }
 
@@ -50,6 +54,7 @@ object HealthDataMapper {
         Sport.MOBILITY -> "Mobility"
         Sport.BRICK -> "Brick"
         Sport.REST -> "Rest"
+        Sport.WALK -> "Walk"
         Sport.OTHER -> "Workout"
     }
 

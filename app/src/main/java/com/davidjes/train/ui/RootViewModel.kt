@@ -3,6 +3,7 @@ package com.davidjes.train.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.davidjes.train.data.prefs.ProfileRepository
+import com.davidjes.train.domain.model.UnitSystem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,4 +19,8 @@ class RootViewModel @Inject constructor(
     val onboarded: StateFlow<Boolean?> = profileRepository.onboarded
         .map { it as Boolean? }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val unitSystem: StateFlow<UnitSystem> = profileRepository.profile
+        .map { it.unitSystem }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UnitSystem.METRIC)
 }

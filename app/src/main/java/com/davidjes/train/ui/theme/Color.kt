@@ -111,6 +111,7 @@ private val DarkSportColors = mapOf(
     Sport.REST to Color(0xFF6C7079),
     Sport.BRICK to Color(0xFF6FA8FF),
     Sport.MOBILITY to Color(0xFF5CD0D4),
+    Sport.WALK to Color(0xFF8FBF88),
     Sport.OTHER to Color(0xFF8B909A),
 )
 

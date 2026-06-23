@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.davidjes.train.domain.model.Sex
+import com.davidjes.train.domain.model.UnitSystem
 import com.davidjes.train.ui.components.FilledEmphasisCard
 import com.davidjes.train.ui.components.KickerText
 import com.davidjes.train.ui.components.OutlinedContentCard
@@ -134,6 +135,39 @@ fun ProfileScreen(
                 TextButton(onClick = { showEdit = true }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
                     Text("Edit zones")
                 }
+            }
+
+            // Preferences
+            OutlinedContentCard {
+                Text("Preferences", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = Spacing.sm))
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = Spacing.md),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Units", style = MaterialTheme.typography.titleSmall)
+                        Text("Distance and weight display", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    SingleChoiceSegmentedButtonRow {
+                        UnitSystem.entries.forEachIndexed { i, option ->
+                            SegmentedButton(
+                                selected = state.unitSystem == option,
+                                onClick = { vm.setUnitSystem(option) },
+                                shape = SegmentedButtonDefaults.itemShape(i, UnitSystem.entries.size),
+                            ) { Text(if (option == UnitSystem.METRIC) "Metric" else "Imperial") }
+                        }
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                ConnectionRow(
+                    TrainIcons.run,
+                    "Hide incidental walks",
+                    "Filter auto-detected walks under 30 min with no HR",
+                    state.hideIncidentalWalks,
+                    enabled = true,
+                    onToggle = vm::setHideIncidentalWalks,
+                )
             }
 
             // Connections

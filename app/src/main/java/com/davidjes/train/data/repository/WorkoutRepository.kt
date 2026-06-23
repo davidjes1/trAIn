@@ -40,6 +40,10 @@ class WorkoutRepository @Inject constructor(
         val calRecords = hc.readActiveCalories(start, end)
 
         return sessions.map { s -> mapSession(s, hrRecords, distRecords, calRecords, profile) }
+            .filter { w ->
+                // Drop auto-detected walks: WALK sport, no HR data, under 30 min.
+                !(profile.hideIncidentalWalks && w.sport == Sport.WALK && w.avgHr == null && w.durationSeconds < 1800)
+            }
             .sortedByDescending { it.start }
     }
 
