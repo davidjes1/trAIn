@@ -62,6 +62,8 @@ import com.davidjes.train.ui.components.ScoreRing
 import com.davidjes.train.ui.components.SportChip
 import com.davidjes.train.ui.components.TrainIcons
 import com.davidjes.train.ui.components.TrainScreenScaffold
+import com.davidjes.train.ui.components.WorkoutStructureBar
+import com.davidjes.train.ui.components.WorkoutStructureDetail
 import com.davidjes.train.ui.navigation.TopDest
 import com.davidjes.train.ui.theme.MonoNumber
 import com.davidjes.train.ui.theme.Spacing
@@ -231,18 +233,41 @@ private fun DayTab(state: PlanUiState, onOpenWorkout: (String) -> Unit, onComple
                     Text(focus.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            // Zone structure bar
-            Row(
-                Modifier.fillMaxWidth().padding(top = Spacing.md).height(26.dp).clip(RoundedCornerShape(6.dp)),
-                horizontalArrangement = Arrangement.spacedBy(1.dp),
-            ) {
-                val zones = MaterialTheme.trainColors.zones
-                val structure = focus.zoneStructure
-                val total = structure.sum().coerceAtLeast(1f)
-                structure.forEachIndexed { i, w ->
-                    Box(Modifier.weight((w / total)).fillMaxHeight().background(zones[i % zones.size]))
+
+            val structure = focus.structure
+            if (structure != null && !structure.isEmpty) {
+                var expanded by rememberSaveable(structure.summary) { mutableStateOf(false) }
+
+                // Generated zone-by-duration structure bar.
+                WorkoutStructureBar(structure, modifier = Modifier.padding(top = Spacing.md))
+                Row(
+                    Modifier.fillMaxWidth().padding(top = Spacing.sm).clickable { expanded = !expanded },
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(structure.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Icon(
+                        if (expanded) TrainIcons.chevDown else TrainIcons.chevRight,
+                        contentDescription = if (expanded) "Hide steps" else "Show steps",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                if (expanded) {
+                    WorkoutStructureDetail(structure, modifier = Modifier.padding(top = Spacing.sm))
                 }
             }
+
+            focus.narrative?.takeIf { it.isNotBlank() }?.let { note ->
+                Row(
+                    Modifier.fillMaxWidth().padding(top = Spacing.md),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                ) {
+                    Icon(TrainIcons.spark, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp).padding(top = 2.dp))
+                    Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
             Row(Modifier.fillMaxWidth().padding(top = Spacing.md), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 FilledTonalButton(onClick = { focus.workoutId?.let(onOpenWorkout) }, modifier = Modifier.weight(1f)) {
                     Icon(TrainIcons.play, contentDescription = null, modifier = Modifier.size(18.dp))

@@ -2,14 +2,19 @@ package com.davidjes.train.ui.plan
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.davidjes.train.data.prefs.ProfileRepository
 import com.davidjes.train.data.repository.PlanRepository
 import com.davidjes.train.data.repository.RecoveryRepository
 import com.davidjes.train.data.repository.WorkoutRepository
+import com.davidjes.train.domain.ai.AiContext
+import com.davidjes.train.domain.ai.GeminiService
 import com.davidjes.train.domain.model.PlannedWorkout
 import com.davidjes.train.domain.model.Sport
 import com.davidjes.train.domain.model.Workout
 import com.davidjes.train.domain.training.ReadinessCalculator
 import com.davidjes.train.domain.training.TrainingLoadCalculator
+import com.davidjes.train.domain.training.WorkoutBuilder
+import com.davidjes.train.domain.training.WorkoutLibrary
 import com.davidjes.train.domain.training.WorkoutRecommender
 import com.davidjes.train.ui.components.toUi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,6 +37,8 @@ class PlanViewModel @Inject constructor(
     private val workoutRepository: WorkoutRepository,
     private val planRepository: PlanRepository,
     private val recoveryRepository: RecoveryRepository,
+    private val profileRepository: ProfileRepository,
+    private val geminiService: GeminiService,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PlanUiState())
@@ -146,11 +153,15 @@ class PlanViewModel @Inject constructor(
         planned: List<PlannedWorkout>,
         completed: List<Workout>,
     ): TodayFocus {
+        val profile = profileRepository.profile.first()
+
         planned.firstOrNull { it.date == today && !it.completed }?.let { p ->
+            val structure = WorkoutBuilder.build(p, profile)
+            val narrative = geminiService.narrateWorkout(structure, p.type, null)
             return TodayFocus(
                 sport = p.sport, title = p.description, minutes = p.durationMin,
                 detail = "Planned · load ${p.expectedFatigue.roundToInt()}",
-                isAi = false, zoneStructure = defaultStructure(p.sport), workoutId = null,
+                isAi = false, structure = structure, narrative = narrative, workoutId = null,
             )
         }
         // No plan today → AI recommendation from readiness + load.
@@ -160,15 +171,24 @@ class PlanViewModel @Inject constructor(
         val load = TrainingLoadCalculator.current(dailyLoad, today)
         val readiness = ReadinessCalculator.compute(metrics, baselines.hrv, baselines.restingHr, load?.tsb)
         val rec = WorkoutRecommender.suggest(readiness, load?.tsb, workoutRepository.recentSummaries(14), null, null)
+        val expectedFatigue = WorkoutLibrary.preset(rec.type).expectedFatigue
+        val structure = WorkoutBuilder.build(rec.type, rec.durationMin, expectedFatigue, profile)
+        val context = AiContext(
+            readiness = readiness,
+            load = load,
+            hrvToday = metrics.hrvMs,
+            hrvBaseline = baselines.hrv,
+            restingHr = metrics.restingHr,
+            restingHrBaseline = baselines.restingHr,
+            sleepHours = metrics.sleepHours,
+            daysUntilRace = null,
+            recentHardDays = 0,
+        )
+        val narrative = geminiService.narrateWorkout(structure, rec.type, context)
         return TodayFocus(
             sport = rec.sport, title = rec.title, minutes = rec.durationMin,
-            detail = rec.rationale, isAi = true, zoneStructure = defaultStructure(rec.sport), workoutId = null,
+            detail = rec.rationale, isAi = true, structure = structure, narrative = narrative, workoutId = null,
         )
-    }
-
-    private fun defaultStructure(sport: Sport): List<Float> = when (sport) {
-        Sport.RUN, Sport.RIDE -> listOf(10f, 25f, 1.5f, 3f, 1.5f, 3f, 5f)
-        else -> listOf(8f, 6f, 4f, 2f, 1f)
     }
 
     private fun buildWeek(

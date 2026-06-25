@@ -10,6 +10,7 @@ import com.davidjes.train.domain.model.UserProfile
 import com.davidjes.train.domain.model.Workout
 import com.davidjes.train.domain.model.WorkoutSource
 import com.davidjes.train.domain.model.WorkoutSummary
+import com.davidjes.train.domain.training.LoadScale
 import com.davidjes.train.domain.training.TrimpCalculator
 import com.davidjes.train.domain.training.WorkoutMatcher
 import com.davidjes.train.domain.training.ZoneCalculator
@@ -204,7 +205,7 @@ class WorkoutRepository @Inject constructor(
                     sport = it.sport,
                     durationMinutes = (it.durationSeconds / 60).toInt(),
                     // Map TRIMP onto a rough 0..100 fatigue scale (TRIMP ~150 ≈ very hard).
-                    fatigue = (it.trainingLoad / 1.5).coerceIn(0.0, 100.0),
+                    fatigue = LoadScale.fatigueFromTrimp(it.trainingLoad),
                 )
             }
     }
