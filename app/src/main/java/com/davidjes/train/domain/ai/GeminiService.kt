@@ -2,6 +2,8 @@ package com.davidjes.train.domain.ai
 
 import com.davidjes.train.domain.model.Readiness
 import com.davidjes.train.domain.model.TrainingLoadState
+import com.davidjes.train.domain.model.WorkoutStructure
+import com.davidjes.train.domain.model.WorkoutType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -41,4 +43,13 @@ interface GeminiService {
      */
     fun replyStream(question: String, context: AiContext): Flow<String> =
         flow { emit(reply(question, context)) }
+
+    /**
+     * One- or two-sentence coaching note for a deterministically generated
+     * structured workout. The default returns the grounded rule-based narration
+     * ([com.davidjes.train.domain.ai.WorkoutNarrator]); an on-device model can
+     * override this to rephrase the same facts — it must not change the numbers.
+     */
+    suspend fun narrateWorkout(structure: WorkoutStructure, type: WorkoutType, context: AiContext?): String =
+        WorkoutNarrator.describe(structure, type, context)
 }

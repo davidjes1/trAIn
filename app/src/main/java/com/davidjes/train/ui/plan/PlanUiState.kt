@@ -1,6 +1,7 @@
 package com.davidjes.train.ui.plan
 
 import com.davidjes.train.domain.model.Sport
+import com.davidjes.train.domain.model.WorkoutStructure
 import java.time.LocalDate
 
 enum class PlanTab { DAY, WEEK, MONTH, FORM }
@@ -60,7 +61,10 @@ data class TodayFocus(
     val minutes: Int,
     val detail: String,
     val isAi: Boolean,
-    val zoneStructure: List<Float>,
+    /** Generated block/interval breakdown that satisfies this planned workout (null for rest). */
+    val structure: WorkoutStructure?,
+    /** One- or two-sentence coaching note (deterministic, optionally AI-phrased). */
+    val narrative: String?,
     val workoutId: String?,
 )
 

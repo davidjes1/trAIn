@@ -36,6 +36,8 @@ import com.davidjes.train.ui.components.Sparkline
 import com.davidjes.train.ui.components.SportChip
 import com.davidjes.train.ui.components.TrainIcons
 import com.davidjes.train.ui.components.TrainScreenScaffold
+import com.davidjes.train.ui.components.WorkoutStructureBar
+import com.davidjes.train.ui.components.WorkoutStructureDetail
 import com.davidjes.train.ui.components.ZoneStack
 import com.davidjes.train.ui.theme.Spacing
 import com.davidjes.train.ui.theme.displayNumber
@@ -83,6 +85,7 @@ fun WorkoutScreen(workoutId: String, onBack: () -> Unit) {
                 MetricTiles(workout)
                 ActivityChart(state.hrSeries)
                 ZonesCard(workout, state.zoneDurations)
+                state.structure?.takeIf { !it.isEmpty }?.let { StructureCard(it, state.structureFromPlan) }
                 workout.notes?.takeIf { it.isNotBlank() }?.let { NotesCard(it) }
             }
         }
@@ -153,6 +156,29 @@ private fun ZonesCard(w: Workout, durations: List<String>) {
     OutlinedContentCard {
         Text("HR zones · time in zone", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = Spacing.md))
         ZoneStack(values = w.zones.asWeights(), durations = durations)
+    }
+}
+
+@Composable
+private fun StructureCard(structure: com.davidjes.train.domain.model.WorkoutStructure, fromPlan: Boolean) {
+    OutlinedContentCard {
+        KickerText(if (fromPlan) "Planned session" else "Typical structure")
+        Text(
+            structure.summary,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp, bottom = Spacing.md),
+        )
+        WorkoutStructureBar(structure)
+        WorkoutStructureDetail(structure, modifier = Modifier.padding(top = Spacing.md))
+        if (!fromPlan) {
+            Text(
+                "Template for a ${structure.totalDurationMin}-min session of this type — log against a plan to see your exact prescription.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = Spacing.md),
+            )
+        }
     }
 }
 
